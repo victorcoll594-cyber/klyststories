@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Klyst — Story Designer</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:     #060D26;
+    --blue:   #4A8FE8;
+    --gold:   #D4A843;
+    --card:   #111D3D;
+    --card2:  #162040;
+    --dark:   #1E2D55;
+    --white:  #F0F4FF;
+    --grey:   #8090C0;
+    --green:  #00D37F;
+    --red:    #FF4B4B;
+    --amber:  #FF8C42;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #03081A;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--white);
+    min-height: 100vh;
+    padding: 32px 24px 60px;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 40px;
+  }
+  .brand {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 3px;
+    color: var(--blue);
+  }
+  .brand span { color: var(--gold); }
+
+  /* ── PROMPT BOX ── */
+  .prompt-section {
+    background: var(--card);
+    border: 1px solid var(--dark);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 32px;
+  }
+  .prompt-section h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  .prompt-section p {
+    font-size: 12px;
+    color: var(--grey);
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+  .prompt-box {
+    background: var(--card2);
+    border: 1px solid var(--dark);
+    border-radius: 10px;
+    padding: 20px;
+    font-size: 11.5px;
+    color: var(--grey);
+    line-height: 1.8;
+    font-family: 'DM Sans', monospace;
+    position: relative;
+  }
+  .prompt-box strong { color: var(--white); }
+  .prompt-box .highlight { color: var(--gold); }
+  .prompt-box .blue { color: var(--blue); }
+  .copy-btn {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    background: var(--blue);
+    color: var(--bg);
+    border: none;
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all .2s;
+  }
+  .copy-btn:hover { background: var(--gold); }
+  .copy-btn.copied { background: var(--green); }
+
+  /* ── STORIES GRID ── */
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 2px;
+    color: var(--grey);
+    margin-bottom: 20px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--dark);
+  }
+  .section-title span { color: var(--white); }
+
+  .stories-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 40px;
+  }
+
+  /* ── STORY CARD ── */
+  .story {
+    aspect-ratio: 9/16;
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform .3s, box-shadow .3s;
+    border: 1px solid var(--dark);
+  }
+  .story:hover {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 20px 60px rgba(74,143,232,.25);
+  }
+
+  .story-label {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    text-align: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 9px;
+    letter-spacing: 2px;
+    padding: 8px;
+    background: rgba(6,13,38,.7);
+    backdrop-filter: blur(4px);
+    color: var(--grey);
+    z-index: 10;
+  }
+  .story-label strong { color: var(--gold); }
+
+  /* ── STORY 1: HOOK ── */
+  .s1 {
+    background: linear-gradient(160deg, #060D26 0%, #0D1535 50%, #060D26 100%);
+  }
+  .s1::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 70% 40%, rgba(74,143,232,.18) 0%, transparent 60%);
+  }
+  .s1-content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 40px 18px 20px;
+  }
+  .s1-eyebrow {
+    font-size: 8px;
+    letter-spacing: 2px;
+    color: var(--grey);
+    margin-bottom: 14px;
+    font-weight: 500;
+    text-transform: uppercase;
+  }
+  .s1-hook {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 17px;
+    font-weight: 300;
+    line-height: 1.3;
+    color: var(--white);
+    flex: 1;
+  }
+  .s1-hook strong {
+    font-weight: 700;
+    color: var(--blue);
+    display: block;
+    font-size: 20px;
+  }
+  .s1-hook .accent { color: var(--gold); }
+  .s1-stat {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 72px;
+    color: var(--blue);
+    line-height: 1;
+    margin: 8px 0;
+    text-shadow: 0 0 40px rgba(74,143,232,.4);
+  }
+  .s1-footer {
+    font-size: 7px;
+    letter-spacing: 2px;
+    color: var(--dark);
+    text-transform: uppercase;
+    border-top: 1px solid var(--dark);
+    padding-top: 8px;
+  }
+
+  /* ── STORY 2: PRUEBA ── */
+  .s2 {
+    background: linear-gradient(180deg, #060D26 0%, #0A1428 100%);
+  }
+  .s2-content {
+    position: absolute;
+    inset: 0;
+    padding: 40px 16px 20px;
+    display: flex;
+    flex-direction: column;
+  }
+  .s2-eyebrow { font-size: 8px; letter-spacing: 2px; color: var(--grey); margin-bottom: 14px; text-transform: uppercase; }
+  .s2-title { font-size: 13px; color: var(--white); font-weight: 300; margin-bottom: 12px; line-height: 1.4; }
+  .s2-results {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 12px;
+    flex: 1;
+  }
+  .s2-result {
+    background: var(--card2);
+    border-radius: 8px;
+    padding: 10px 8px;
+    border: 1px solid var(--dark);
+  }
+  .s2-result .amount { font-family: 'Bebas Neue', sans-serif; font-size: 16px; color: var(--green); }
+  .s2-result .desc   { font-size: 7px; color: var(--grey); margin-top: 2px; line-height: 1.3; }
+  .s2-badge {
+    background: var(--card2);
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 9px;
+    line-height: 1.5;
+    color: var(--grey);
+  }
+  .s2-badge strong { color: var(--gold); }
+  .s2-footer { font-size: 7px; letter-spacing: 2px; color: var(--dark); text-transform: uppercase; border-top: 1px solid var(--dark); padding-top: 8px; margin-top: 10px; }
+
+  /* ── STORY 3: URGENCIA ── */
+  .s3 {
+    background: linear-gradient(160deg, #060D26, #0D1535);
+  }
+  .s3::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 30% 60%, rgba(212,168,67,.1) 0%, transparent 55%);
+  }
+  .s3-content {
+    position: absolute;
+    inset: 0;
+    padding: 40px 16px 20px;
+    display: flex;
+    flex-direction: column;
+  }
+  .s3-eyebrow { font-size: 8px; letter-spacing: 2px; color: var(--grey); margin-bottom: 14px; text-transform: uppercase; }
+  .s3-lines { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+  .s3-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .s3-line .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+    flex-shrink: 0;
+    margin-top: 5px;
+  }
+  .s3-line .dot.red  { background: var(--red); }
+  .s3-line .dot.blue { background: var(--blue); }
+  .s3-line .text { font-size: 12px; color: var(--white); line-height: 1.4; }
+  .s3-line .text strong { color: var(--gold); font-size: 14px; }
+  .s3-line .text .red   { color: var(--red); }
+  .s3-cta {
+    background: var(--gold);
+    border-radius: 8px;
+    padding: 11px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 10px;
+    color: var(--bg);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 14px;
+  }
+  .s3-footer { font-size: 7px; letter-spacing: 2px; color: var(--dark); text-transform: uppercase; border-top: 1px solid var(--dark); padding-top: 8px; margin-top: 10px; }
+
+  /* ── STORY 4: CIERRE ── */
+  .s4 {
+    background: linear-gradient(200deg, #060D26 0%, #0A1428 60%, #060D26 100%);
+  }
+  .s4::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 60% 30%, rgba(74,143,232,.12) 0%, transparent 55%);
+  }
+  .s4-content {
+    position: absolute;
+    inset: 0;
+    padding: 40px 16px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .s4-top { }
+  .s4-eyebrow { font-size: 8px; letter-spacing: 2px; color: var(--grey); margin-bottom: 16px; text-transform: uppercase; }
+  .s4-big {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    line-height: 1;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+  .s4-big span { color: var(--gold); }
+  .s4-sub { font-size: 11px; color: var(--grey); line-height: 1.5; margin-bottom: 16px; }
+  .s4-line { width: 40px; height: 2px; background: var(--gold); margin-bottom: 16px; }
+  .s4-quote { font-size: 10px; color: var(--white); line-height: 1.6; font-style: italic; }
+  .s4-quote strong { color: var(--blue); font-style: normal; }
+  .s4-cta {
+    background: transparent;
+    border: 1px solid var(--blue);
+    border-radius: 8px;
+    padding: 11px;
+    text-align: center;
+    font-size: 9px;
+    color: var(--blue);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  .s4-footer { font-size: 7px; letter-spacing: 2px; color: var(--dark); text-transform: uppercase; border-top: 1px solid var(--dark); padding-top: 8px; }
+
+  /* ── COLOR PALETTE ── */
+  .palette {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+  }
+  .swatch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card);
+    border: 1px solid var(--dark);
+    border-radius: 8px;
+    padding: 8px 12px;
+  }
+  .swatch-dot {
+    width: 18px; height: 18px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .swatch-info { }
+  .swatch-hex  { font-size: 10px; color: var(--white); font-weight: 600; }
+  .swatch-name { font-size: 9px;  color: var(--grey); }
+
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="brand">KLYST <span>DESIGN</span></div>
+  <div style="font-size:11px;color:var(--grey)">Story Designer · @klysstt</div>
+</div>
+
+<!-- ── PROMPT ── -->
+<div class="prompt-section">
+  <h2>PROMPT PARA CLAUDE</h2>
+  <p>Copia este prompt y pégalo en Claude para generar historias de Instagram con tu identidad visual exacta.</p>
+  <div class="prompt-box">
+    <button class="copy-btn" onclick="copyPrompt(this)">COPIAR</button>
+
+<strong>Crea una historia de Instagram vertical (9:16) para @klysstt con este diseño exacto:</strong><br><br>
+
+<span class="highlight">IDENTIDAD VISUAL:</span><br>
+— Fondo: <span class="blue">#060D26</span> (navy oscuro profundo)<br>
+— Azul marca: <span class="blue">#4A8FE8</span> (acento principal)<br>
+— Dorado: <span class="highlight">#D4A843</span> (énfasis y CTAs)<br>
+— Cards: <span class="blue">#111D3D</span> / <span class="blue">#162040</span><br>
+— Texto principal: <span class="blue">#F0F4FF</span><br>
+— Texto secundario: <span class="blue">#8090C0</span><br>
+— Verde positivo: <span class="blue">#00D37F</span> | Rojo alerta: <span class="blue">#FF4B4B</span><br><br>
+
+<span class="highlight">TIPOGRAFÍA:</span><br>
+— Títulos grandes y estadísticas: Bebas Neue (impacto, display)<br>
+— Cuerpo y texto secundario: DM Sans (clean, legible)<br>
+— Eyebrows y etiquetas: mayúsculas, letter-spacing 2-3px, color gris<br><br>
+
+<span class="highlight">ESTRUCTURA FIJA DE CADA HISTORIA:</span><br>
+— Top: etiqueta pequeña en caps "HISTORIA 01 · [TIPO]" con el número en dorado<br>
+— Franja superior: logo o texto "KLYST TRADING" pequeño a la izquierda<br>
+— Cuerpo central: contenido principal con jerarquía visual clara<br>
+— Footer: texto pequeño caps con el principio o mensaje de cierre + línea separadora<br>
+— Fondo: siempre gradiente oscuro navy, nunca negro puro ni blanco<br>
+— Efectos: radial gradient sutil de color como acento de fondo (azul o dorado)<br><br>
+
+<span class="highlight">ESTILO VISUAL:</span><br>
+— Dark luxury financiero. Serio pero con impacto visual.<br>
+— Cards con border sutil (1px color #1E2D55) y border-radius 10-12px<br>
+— Números grandes en Bebas Neue cuando hay estadísticas o resultados<br>
+— Palabras clave en dorado o azul para crear jerarquía dentro del texto<br>
+— CTAs: botón con fondo dorado y texto oscuro, o borde azul sin relleno<br>
+— Sin emojis decorativos. Sin colores neón. Sin fondos blancos.<br><br>
+
+<span class="highlight">NICHO Y VOZ:</span><br>
+— Trading de futuros y opciones en España<br>
+— Avatar: trader que ya opera pero sigue perdiendo<br>
+— Tono: directo, sin relleno, con autoridad. Como alguien que sabe más que tú.<br>
+— Nunca prometedor ni vendedor. Siempre honesto y específico.<br><br>
+
+<span class="highlight">CONTENIDO DE ESTA HISTORIA:</span><br>
+[AQUÍ DESCRIBES EL CONTENIDO ESPECÍFICO DE LA HISTORIA QUE QUIERES]<br><br>
+
+Genera el HTML completo con CSS inline para que se pueda exportar directamente.
+  </div>
+</div>
+
+<!-- ── PALETTE ── -->
+<div class="section-title"><span>PALETA DE MARCA</span> · Klyst Trading</div>
+<div class="palette">
+  <div class="swatch"><div class="swatch-dot" style="background:#060D26;border:1px solid #1E2D55"></div><div class="swatch-info"><div class="swatch-hex">#060D26</div><div class="swatch-name">Fondo</div></div></div>
+  <div class="swatch"><div class="swatch-dot" style="background:#4A8FE8"></div><div class="swatch-info"><div class="swatch-hex">#4A8FE8</div><div class="swatch-name">Azul marca</div></div></div>
+  <div class="swatch"><div class="swatch-dot" style="background:#D4A843"></div><div class="swatch-info"><div class="swatch-hex">#D4A843</div><div class="swatch-name">Dorado</div></div></div>
+  <div class="swatch"><div class="swatch-dot" style="background:#111D3D"></div><div class="swatch-info"><div class="swatch-hex">#111D3D</div><div class="swatch-name">Card</div></div></div>
+  <div class="swatch"><div class="swatch-dot" style="background:#F0F4FF"></div><div class="swatch-info"><div class="swatch-hex">#F0F4FF</div><div class="swatch-name">Blanco</div></div></div>
+  <div class="swatch"><div class="swatch-dot" style="background:#00D37F"></div><div class="swatch-info"><div class="swatch-hex">#00D37F</div><div class="swatch-name">Verde</div></div></div>
+  <div class="swatch"><div class="swatch-dot" style="background:#FF4B4B"></div><div class="swatch-info"><div class="swatch-hex">#FF4B4B</div><div class="swatch-name">Rojo</div></div></div>
+  <div class="swatch"><div class="swatch-dot" style="background:#FF8C42"></div><div class="swatch-info"><div class="swatch-hex">#FF8C42</div><div class="swatch-name">Ámbar</div></div></div>
+</div>
+
+<!-- ── STORIES PREVIEW ── -->
+<div class="section-title"><span>PREVIEW</span> · Ejemplos de historias de venta</div>
+<div class="stories-grid">
+
+  <!-- HISTORIA 1: HOOK -->
+  <div class="story s1">
+    <div class="story-label">HISTORIA <strong>01</strong> · HOOK</div>
+    <div class="s1-content">
+      <div class="s1-eyebrow">La mayoría lo ignora</div>
+      <div class="s1-hook">
+        El 90% de traders con estrategia
+        <strong>sigue perdiendo.</strong>
+        El problema no es <span class="accent">lo que sabes.</span>
+      </div>
+      <div class="s1-stat">90%</div>
+      <div style="font-size:10px;color:var(--grey);margin-bottom:12px;line-height:1.4">
+        Es cómo lo ejecutas cuando el mercado va en tu contra.
+      </div>
+      <div class="s1-footer">Por eso esto es diferente</div>
+    </div>
+  </div>
+
+  <!-- HISTORIA 2: PRUEBA SOCIAL -->
+  <div class="story s2">
+    <div class="story-label">HISTORIA <strong>02</strong> · PRUEBA</div>
+    <div class="s2-content">
+      <div class="s2-eyebrow">Resultados reales · Primer mes</div>
+      <div class="s2-title">Un alumno. <strong>Primer mes</strong> trabajando juntos.</div>
+      <div class="s2-results">
+        <div class="s2-result"><div class="amount">40.000€</div><div class="desc">Payout primer mes</div></div>
+        <div class="s2-result"><div class="amount">120K€</div><div class="desc">Profit en real</div></div>
+        <div class="s2-result"><div class="amount">6 sem.</div><div class="desc">Duración programa</div></div>
+        <div class="s2-result"><div class="amount">100%</div><div class="desc">Seguimiento directo</div></div>
+      </div>
+      <div class="s2-badge">Cada resultado es de <strong>una persona real</strong>, con su proceso y sus números.</div>
+      <div class="s2-footer">Principio 02 · Pruebas, no promesas</div>
+    </div>
+  </div>
+
+  <!-- HISTORIA 3: URGENCIA -->
+  <div class="story s3">
+    <div class="story-label">HISTORIA <strong>03</strong> · URGENCIA</div>
+    <div class="s3-content">
+      <div class="s3-eyebrow">Último día · Cierra esta noche</div>
+      <div class="s3-lines">
+        <div class="s3-line"><div class="dot red"></div><div class="text">No hay prórroga.<br><strong class="red">Sin excepciones.</strong></div></div>
+        <div class="s3-line"><div class="dot"></div><div class="text">No hay lista de espera.<br><strong>Siguiente apertura sin fecha.</strong></div></div>
+        <div class="s3-line"><div class="dot blue"></div><div class="text">Si llevas días pensándolo,<br>ya sabes la respuesta.</div></div>
+      </div>
+      <div class="s3-cta">Escríbeme antes de las 23:59</div>
+      <div class="s3-footer">Klyst Trading · @klysstt</div>
+    </div>
+  </div>
+
+  <!-- HISTORIA 4: CIERRE -->
+  <div class="story s4">
+    <div class="story-label">HISTORIA <strong>04</strong> · CIERRE</div>
+    <div class="s4-content">
+      <div class="s4-top">
+        <div class="s4-eyebrow">Última historia del lanzamiento</div>
+        <div class="s4-big">CERRADO.<br><span>Gracias.</span></div>
+        <div class="s4-line"></div>
+        <div class="s4-quote">
+          A todos los que habéis confiado —<br>
+          <strong>nos vemos dentro.</strong><br><br>
+          El siguiente lanzamiento no tiene fecha.
+        </div>
+      </div>
+      <div>
+        <div class="s4-cta">DM para lista de espera</div>
+        <div style="height:10px"></div>
+        <div class="s4-footer">Klyst Trading · @klysstt</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function copyPrompt(btn) {
+  const box = btn.parentElement;
+  const text = box.innerText.replace('COPIAR\n','').trim();
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓ COPIADO';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'COPIAR'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+</script>
+</body>
+</html>
